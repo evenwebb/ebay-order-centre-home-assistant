@@ -19,10 +19,12 @@ Manage updates from the same Marketplace entry.
 | Area | Entities |
 | --- | --- |
 | Dispatch | Orders awaiting dispatch, overdue, due today, due tomorrow and dispatched today |
-| Post-order | Open cancellation requests and item not received inquiries |
-| Sync | Last successful sync, next scheduled sync, sync stale, quiet hours |
+| Order volume | Today, yesterday, current and previous 7-day and 30-day periods, orders in the local cache |
+| Fulfilment | Printed, without a print record, with tracking, dispatched, cancelled or refunded |
+| Post-order | Open cancellation requests, open item not received inquiries, buyer cancellations and refunds over 30 days |
+| Sync | Last successful sync, next scheduled sync, sync stale, quiet hours, consecutive sync failures |
 | Printing | Printer ready, print queue active |
 
-Dispatch and post-order counts cover the selected account. Printer and sync status cover the server. Home Assistant makes one request per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
+Dispatch and post-order counts cover the selected account. Order volume and fulfilment counts use the server dashboard?s reporting windows. Printer and sync status cover the server. The 30-day cancellation and refund sensors show unknown when the server lacks event coverage. Home Assistant makes one request per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
 
 To replace a token or change the address, remove the integration entry and add it again.

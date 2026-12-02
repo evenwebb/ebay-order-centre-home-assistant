@@ -9,7 +9,7 @@
           "account": "Account name (optional)"
         },
         "data_description": {
-          "account": "Leave blank to use the server?s default account. Enter another account name to add it separately."
+          "account": "Leave blank to use the server's default account. Enter another account name to add it separately."
         }
       }
     },
