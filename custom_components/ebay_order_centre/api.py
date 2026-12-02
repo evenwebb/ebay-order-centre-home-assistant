@@ -12,11 +12,15 @@ class InvalidToken(Exception):
     """The server rejected the integration token."""
 
 
+class AccountUnavailable(Exception):
+    """The selected account is outside the token scope or disabled."""
+
+
 class ConnectionFailed(Exception):
     """The server did not return a usable overview."""
 
 
-def endpoint(address):
+def endpoint(address, account=None):
     """Accept an app address or the full overview URL."""
     url = URL(address.strip())
     if (
@@ -28,7 +32,8 @@ def endpoint(address):
         or url.path not in ("/", PATH, PATH + "/")
     ):
         raise ValueError("Enter the Order Centre address")
-    return url.with_path(PATH)
+    url = url.with_path(PATH)
+    return url.with_query(account=account) if account else url
 
 
 async def fetch_overview(session, url, token):
@@ -40,6 +45,8 @@ async def fetch_overview(session, url, token):
         ) as response:
             if response.status == 401:
                 raise InvalidToken
+            if response.status in (403, 503) and url.query.get("account"):
+                raise AccountUnavailable
             if response.status != 200:
                 raise ConnectionFailed(f"HTTP {response.status}")
             data = await response.json()
@@ -53,4 +60,7 @@ async def fetch_overview(session, url, token):
         or any(not isinstance(data.get(key), dict) for key in ("dispatch", "sync", "printer"))
     ):
         raise ConnectionFailed("Unexpected overview format")
+    account = url.query.get("account")
+    if account and data["account"].casefold() != account.casefold():
+        raise AccountUnavailable
     return data

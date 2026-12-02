@@ -8,7 +8,7 @@ Monitor dispatch, printing and synchronisation from Home Assistant. You need an 
 2. Enter `https://github.com/evenwebb/ebay-order-centre-home-assistant`. Connect GitHub if prompted and choose **Integration** if Home Assistant asks for a type.
 3. Open **eBay Order Centre** in Marketplace and select **Install**. Restart Home Assistant if prompted.
 4. Go to **Settings → Devices & services → Add integration** and search for **eBay Order Centre**.
-5. Enter your server address (for example, `http://order-centre.example:8765`) and the integration token. Enter the token without a `Bearer` prefix.
+5. Enter your server address (for example, `http://order-centre.example:8765`) and the integration token. Enter the token without a `Bearer` prefix. Leave the account blank for the server default, or enter an account your server allows. Repeat setup to monitor another account.
 
 Use a Tailscale address if both machines are on your tailnet. Standard LAN HTTP sends the token in clear text. Use HTTPS if your Order Centre server offers it.
 
@@ -18,10 +18,11 @@ Manage updates from the same Marketplace entry.
 
 | Area | Entities |
 | --- | --- |
-| Dispatch | Orders awaiting dispatch, orders overdue |
+| Dispatch | Orders awaiting dispatch, overdue, due today, due tomorrow and dispatched today |
+| Post-order | Open cancellation requests and item not received inquiries |
 | Sync | Last successful sync, next scheduled sync, sync stale, quiet hours |
 | Printing | Printer ready, print queue active |
 
-Dispatch counts cover the account selected on the Order Centre server. Printer and sync status cover the server. Home Assistant makes one request per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
+Dispatch and post-order counts cover the selected account. Printer and sync status cover the server. Home Assistant makes one request per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
 
 To replace a token or change the address, remove the integration entry and add it again.

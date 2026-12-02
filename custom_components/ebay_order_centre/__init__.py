@@ -6,7 +6,7 @@ from homeassistant.const import Platform
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import DOMAIN, ConnectionFailed, InvalidToken, fetch_overview
+from .api import DOMAIN, AccountUnavailable, ConnectionFailed, InvalidToken, endpoint, fetch_overview
 
 _LOGGER = logging.getLogger(__name__)
 _PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
@@ -15,11 +15,12 @@ _PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 async def async_setup_entry(hass, entry):
     """Start polling and load the entities."""
     session = async_get_clientsession(hass)
+    url = endpoint(entry.data["url"], entry.data.get("account"))
 
     async def update():
         try:
-            return await fetch_overview(session, entry.data["url"], entry.data["token"])
-        except (ConnectionFailed, InvalidToken) as exc:
+            return await fetch_overview(session, url, entry.data["token"])
+        except (AccountUnavailable, ConnectionFailed, InvalidToken) as exc:
             raise UpdateFailed("Check the Order Centre address and token") from exc
 
     coordinator = DataUpdateCoordinator(

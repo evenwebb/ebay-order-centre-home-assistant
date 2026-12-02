@@ -5,14 +5,19 @@
         "title": "Connect to eBay Order Centre",
         "data": {
           "url": "Server address",
-          "token": "Integration token"
+          "token": "Integration token",
+          "account": "Account name (optional)"
+        },
+        "data_description": {
+          "account": "Leave blank to use the server?s default account. Enter another account name to add it separately."
         }
       }
     },
     "error": {
       "invalid_url": "Enter the Order Centre address or the overview URL.",
       "invalid_auth": "Check the integration token.",
-      "cannot_connect": "Check the server address and confirm that the integration API is enabled."
+      "cannot_connect": "Check the server address and confirm that the integration API is enabled.",
+      "account_unavailable": "Check the account name and confirm that it is enabled for the integration API."
     },
     "abort": {
       "already_configured": "You have already added this server."
