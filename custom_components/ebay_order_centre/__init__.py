@@ -19,6 +19,12 @@ async def async_setup_entry(hass, entry):
 
     async def update():
         try:
+            finance_token = entry.data.get("finance_token")
+            if finance_token:
+                try:
+                    return await fetch_overview(session, url, finance_token, details=True, finance=True)
+                except (InvalidToken, AccountUnavailable):
+                    pass
             return await fetch_overview(session, url, entry.data["token"], details=True)
         except (AccountUnavailable, ConnectionFailed, InvalidToken) as exc:
             raise UpdateFailed("Check the Order Centre address and token") from exc

@@ -36,18 +36,21 @@ def endpoint(address, account=None):
     return url.with_query(account=account) if account else url
 
 
-async def fetch_overview(session, url, token, *, details=False):
+async def fetch_overview(session, url, token, *, details=False, finance=False):
     """Fetch a version 1 overview with one GET."""
-    request_url = url.update_query(include="tracking,claims,returns") if details else url
+    groups = ["tracking", "claims", "returns", "attention", "usage"] if details else []
+    if finance:
+        groups.append("finance")
+    request_url = url.update_query(include=",".join(groups)) if groups else url
     try:
         async with session.get(
             request_url, headers={"Authorization": f"Bearer {token}"},
             timeout=ClientTimeout(total=10), allow_redirects=False,
         ) as response:
-            if response.status == 400 and details:
+            if response.status == 400 and details and not finance:
                 await response.read()
                 return await fetch_overview(session, url, token)
-            if response.status == 401:
+            if response.status == 401 or (response.status == 403 and finance):
                 raise InvalidToken
             if response.status in (403, 503) and url.query.get("account"):
                 raise AccountUnavailable
@@ -64,6 +67,8 @@ async def fetch_overview(session, url, token, *, details=False):
         or any(not isinstance(data.get(key), dict) for key in ("dispatch", "sync", "printer"))
     ):
         raise ConnectionFailed("Unexpected overview format")
+    if finance and not isinstance(data.get("finance"), dict):
+        raise ConnectionFailed("Finance data unavailable")
     account = url.query.get("account")
     if account and data["account"].casefold() != account.casefold():
         raise AccountUnavailable

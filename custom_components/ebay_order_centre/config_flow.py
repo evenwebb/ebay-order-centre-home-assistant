@@ -51,3 +51,27 @@ class OrderCentreConfigFlow(ConfigFlow, domain=DOMAIN):
                               "account": data["account"] if account else ""},
                     )
         return self.async_show_form(step_id="user", data_schema=SCHEMA, errors=errors)
+
+    async def async_step_reconfigure(self, user_input=None):
+        """Change or remove the finance token for this entry."""
+        entry = self._get_reconfigure_entry()
+        errors = {}
+        if user_input is not None:
+            token = (user_input.get("finance_token") or "").strip()
+            try:
+                if token:
+                    await fetch_overview(
+                        async_get_clientsession(self.hass),
+                        endpoint(entry.data["url"], entry.data.get("account")),
+                        token, finance=True,
+                    )
+            except InvalidToken:
+                errors["finance_token"] = "invalid_auth"
+            except (ConnectionFailed, AccountUnavailable):
+                errors["base"] = "cannot_connect"
+            else:
+                return self.async_update_reload_and_abort(entry, data_updates={"finance_token": token})
+        schema = vol.Schema({
+            vol.Optional("finance_token"): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+        })
+        return self.async_show_form(step_id="reconfigure", data_schema=schema, errors=errors)

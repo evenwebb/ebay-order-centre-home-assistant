@@ -6,7 +6,7 @@ from homeassistant.util.dt import parse_datetime
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Add numeric and timestamp sensors."""
-    async_add_entities([
+    entities = [
         OverviewSensor(entry, "dispatch", "awaiting", "Orders awaiting dispatch"),
         OverviewSensor(entry, "dispatch", "overdue", "Orders overdue"),
         OverviewSensor(entry, "dispatch", "due_today", "Orders due today"),
@@ -36,28 +36,74 @@ async def async_setup_entry(hass, entry, async_add_entities):
         OverviewSensor(entry, "returns", "returns", "Returns opened last 30 days"),
         OverviewSensor(entry, "returns", "open_returns", "Open returns from last 30 days"),
         OverviewSensor(entry, "sync", "consecutive_failures", "Consecutive sync failures"),
+        OverviewSensor(entry, "attention", "print_eligible", "Orders eligible to print"),
+        OverviewSensor(entry, "attention", "unread_buyer_conversations", "Unread buyer conversations"),
+        OverviewSensor(entry, "claims", "next_loss_deadline_days", "Days until next loss claim deadline", unit="d"),
+        OverviewSensor(entry, "tracking", "avg_delivery_working_days", "Second Class Signed For average working days", unit="d"),
+        OverviewSensor(entry, "tracking", "avg_delivery_working_sample_count", "Second Class Signed For delivery sample"),
+        OverviewSensor(entry, "claims", "late_total_90d", "Special Delivery parcels delivered late last 90 days"),
+        OverviewSensor(entry, "tracking.by_service_90d.tracked_24", "within_estimate_pct", "Tracked 24 within estimate", unit="%"),
+        OverviewSensor(entry, "tracking.by_service_90d.tracked_24", "estimate_sample", "Tracked 24 estimate sample"),
+        OverviewSensor(entry, "tracking.by_service_90d.tracked_48", "within_estimate_pct", "Tracked 48 within estimate", unit="%"),
+        OverviewSensor(entry, "tracking.by_service_90d.tracked_48", "estimate_sample", "Tracked 48 estimate sample"),
+        OverviewSensor(entry, "sync", "minutes_since_success", "Minutes since last successful sync", unit="min"),
+        OverviewSensor(entry, "usage", "daily_remaining", "eBay API calls remaining"),
         OverviewSensor(entry, "sync", "last_success_at", "Last successful sync", SensorDeviceClass.TIMESTAMP),
         OverviewSensor(entry, "sync", "next_run_at", "Next scheduled sync", SensorDeviceClass.TIMESTAMP),
-    ])
+    ]
+    if entry.data.get("finance_token"):
+        today = "finance.dashboard_sales.periods.today"
+        week = "finance.dashboard_sales.periods.last_7_days"
+        payout = "finance.payouts.latest"
+        entities.extend([
+            OverviewSensor(entry, today, "sales", "Sales today"),
+            OverviewSensor(entry, week, "sales", "Sales last 7 days"),
+            OverviewSensor(entry, week, "change_pct", "Sales change versus previous 7 days", unit="%"),
+            OverviewSensor(entry, week, "known_cost_profit", "Known-cost profit last 7 days"),
+            OverviewSensor(entry, week, "profit_orders", "Orders covered by known-cost profit"),
+            OverviewSensor(entry, week, "estimated_finance_orders", "Orders with estimated finance"),
+            OverviewSensor(entry, payout, "amount", "Latest payout amount", currency_path=payout + ".currency"),
+            OverviewSensor(entry, payout, "payout_date", "Latest payout date", SensorDeviceClass.TIMESTAMP),
+            OverviewSensor(entry, "finance.returns.30", "seller_label_net", "Seller-paid return postage last 30 days",
+                           currency_path="finance.returns_currency"),
+        ])
+    async_add_entities(entities)
 
 
 class OverviewSensor(CoordinatorEntity, SensorEntity):
     """Expose a field from the shared overview."""
 
-    def __init__(self, entry, section, field, name, device_class=None):
+    def __init__(self, entry, section, field, name, device_class=None, unit=None, currency_path=None):
         super().__init__(entry.runtime_data)
         self._section = section
         self._field = field
         self._attr_name = f"{entry.title} {name}"
         self._attr_unique_id = f"{entry.entry_id}_{section}_{field}"
         self._attr_device_class = device_class
+        self._attr_native_unit_of_measurement = unit
+        self._currency_path = currency_path
+
+    def _read(self, path):
+        value = self.coordinator.data
+        for key in path.split("."):
+            value = value.get(key) if isinstance(value, dict) else None
+        return value
+
+    @property
+    def native_unit_of_measurement(self):
+        if self._currency_path:
+            return self._read(self._currency_path)
+        return self._attr_native_unit_of_measurement
 
     @property
     def native_value(self):
-        section = self.coordinator.data.get(self._section, {})
-        if self._section == "returns":
-            section = section.get("windows", {}).get("30", {})
-        value = section.get(self._field)
+        section = "returns.windows.30" if self._section == "returns" else self._section
+        value = self._read(f"{section}.{self._field}")
         if self.device_class == SensorDeviceClass.TIMESTAMP:
             return parse_datetime(value) if isinstance(value, str) else None
-        return value if type(value) is int else None
+        if self._currency_path and isinstance(value, str):
+            try:
+                return float(value)
+            except ValueError:
+                return None
+        return value if type(value) in (int, float) else None

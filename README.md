@@ -16,6 +16,8 @@ Manage updates from the same Marketplace entry.
 
 ## Entities
 
+For sales and payout sensors, open the integration entry under **Settings > Devices & services** and select **Reconfigure**. Enter the finance token from your Order Centre server. Submit an empty finance token to turn these sensors off. Use an encrypted connection for the finance token.
+
 | Area | Entities |
 | --- | --- |
 | Dispatch | Orders awaiting dispatch, overdue, due today, due tomorrow and dispatched today |
@@ -24,9 +26,12 @@ Manage updates from the same Marketplace entry.
 | Post-order | Open cancellation requests, open item not received inquiries, buyer cancellations and refunds over 30 days |
 | Sync | Last successful sync, next scheduled sync, sync stale, quiet hours, consecutive sync failures |
 | Printing | Printer ready, print queue active |
-| Tracking | Parcels awaiting collection, tracking exceptions, parcels delivered today |
-| Royal Mail claims | Loss and late-delivery claims to review |
+| Attention | Orders eligible to print, unread buyer conversations, printer out of paper, Royal Mail posting-area disruption |
+| Tracking | Collection, exceptions, deliveries today, Second Class Signed For delivery time, and Tracked 24 and 48 performance with sample counts |
+| Royal Mail claims | Loss and late-delivery claims to review, days until the next loss claim deadline, late Special Delivery parcels over 90 days |
 | Returns | Returns opened in the last 30 days and how many remain open |
+| API health | Minutes since last successful sync and eBay API calls remaining |
+| Finance | Sales today and over seven days, change versus the previous seven days, known-cost profit with order coverage, latest payout, and seller-paid return postage |
 
 Dispatch and post-order counts cover the selected account. Order volume and fulfilment counts use the server dashboard?s reporting windows. Printer and sync status cover the server. The 30-day cancellation and refund sensors show unknown when the server lacks event coverage. Home Assistant requests the overview once per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
 

@@ -11,6 +11,13 @@
         "data_description": {
           "account": "Leave blank to use the server's default account. Enter another account name to add it separately."
         }
+      },
+      "reconfigure": {
+        "title": "Finance sensors",
+        "description": "Enter a finance token to enable finance sensors. Submit an empty field to disable them.",
+        "data": {
+          "finance_token": "Finance token"
+        }
       }
     },
     "error": {
@@ -20,7 +27,8 @@
       "account_unavailable": "Check the account name and confirm that it is enabled for the integration API."
     },
     "abort": {
-      "already_configured": "You have already added this server."
+      "already_configured": "You have already added this server.",
+      "reconfigure_successful": "Finance sensor settings saved."
     }
   }
 }
