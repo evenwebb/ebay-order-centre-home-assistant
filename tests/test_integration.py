@@ -109,3 +109,26 @@ async def test_second_account_hides_its_copy_of_the_shared_sensors(hass, enable_
         registry = er.async_get(hass)
         assert registry.async_get_entity_id("sensor", DOMAIN, f"{second.entry_id}_dispatch_awaiting")
         assert registry.async_get_entity_id("binary_sensor", DOMAIN, f"{second.entry_id}_printer_ready") is None
+
+
+async def test_reauth_replaces_token_without_recreating_entry(hass, enable_custom_integrations):
+    entry = MockConfigEntry(domain=DOMAIN, title="eBay Order Centre (Example shop)", data={
+        "url": "http://orders.example/api/integrations/v1/overview",
+        "token": "expired-token", "account": "Example shop",
+    })
+    entry.add_to_hass(hass)
+    client = AsyncMock(return_value=payload())
+    with patch("custom_components.ebay_order_centre.config_flow.fetch_overview", client), patch(
+        "custom_components.ebay_order_centre.fetch_overview", client,
+    ):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": "reauth", "entry_id": entry.entry_id}, data=entry.data,
+        )
+        assert result["step_id"] == "reauth_confirm"
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {
+            "url": "http://orders.example", "token": "replacement-token",
+        })
+        await hass.async_block_till_done()
+        assert result["reason"] == "reauth_successful"
+        assert hass.config_entries.async_get_entry(entry.entry_id) is entry
+        assert entry.data["token"] == "replacement-token"
