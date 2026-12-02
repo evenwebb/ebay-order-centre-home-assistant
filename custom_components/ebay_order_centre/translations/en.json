@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to eBay Order Centre",
+        "data": {
+          "url": "Server address",
+          "token": "Integration token"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter the Order Centre address or the overview URL.",
+      "invalid_auth": "Check the integration token.",
+      "cannot_connect": "Check the server address and confirm that the integration API is enabled."
+    },
+    "abort": {
+      "already_configured": "You have already added this server."
+    }
+  }
+}

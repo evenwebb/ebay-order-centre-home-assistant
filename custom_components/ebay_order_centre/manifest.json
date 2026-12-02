@@ -1,0 +1,13 @@
+{
+  "domain": "ebay_order_centre",
+  "name": "eBay Order Centre",
+  "codeowners": [
+    "@evenwebb"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/evenwebb/ebay-order-centre-home-assistant",
+  "issue_tracker": "https://github.com/evenwebb/ebay-order-centre-home-assistant/issues",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "version": "0.1.0"
+}
