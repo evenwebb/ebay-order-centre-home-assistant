@@ -24,7 +24,10 @@ Manage updates from the same Marketplace entry.
 | Post-order | Open cancellation requests, open item not received inquiries, buyer cancellations and refunds over 30 days |
 | Sync | Last successful sync, next scheduled sync, sync stale, quiet hours, consecutive sync failures |
 | Printing | Printer ready, print queue active |
+| Tracking | Parcels awaiting collection, tracking exceptions, parcels delivered today |
+| Royal Mail claims | Loss and late-delivery claims to review |
+| Returns | Returns opened in the last 30 days and how many remain open |
 
-Dispatch and post-order counts cover the selected account. Order volume and fulfilment counts use the server dashboard?s reporting windows. Printer and sync status cover the server. The 30-day cancellation and refund sensors show unknown when the server lacks event coverage. Home Assistant makes one request per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
+Dispatch and post-order counts cover the selected account. Order volume and fulfilment counts use the server dashboard?s reporting windows. Printer and sync status cover the server. The 30-day cancellation and refund sensors show unknown when the server lacks event coverage. Home Assistant requests the overview once per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
 
 To replace a token or change the address, remove the integration entry and add it again.

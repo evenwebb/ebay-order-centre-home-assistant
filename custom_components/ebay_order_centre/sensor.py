@@ -28,6 +28,13 @@ async def async_setup_entry(hass, entry, async_add_entities):
         OverviewSensor(entry, "fulfilment", "cancelled_or_refunded", "Cancelled or refunded orders"),
         OverviewSensor(entry, "post_order", "buyer_cancellations_30d", "Buyer cancellations last 30 days"),
         OverviewSensor(entry, "post_order", "refunds_30d", "Refunds last 30 days"),
+        OverviewSensor(entry, "tracking", "awaiting_collection", "Parcels awaiting collection"),
+        OverviewSensor(entry, "tracking", "exceptions", "Tracking exceptions"),
+        OverviewSensor(entry, "tracking", "delivered_today", "Parcels delivered today"),
+        OverviewSensor(entry, "claims", "lost_open", "Loss claims to review"),
+        OverviewSensor(entry, "claims", "late_open", "Late delivery claims to review"),
+        OverviewSensor(entry, "returns", "returns", "Returns opened last 30 days"),
+        OverviewSensor(entry, "returns", "open_returns", "Open returns from last 30 days"),
         OverviewSensor(entry, "sync", "consecutive_failures", "Consecutive sync failures"),
         OverviewSensor(entry, "sync", "last_success_at", "Last successful sync", SensorDeviceClass.TIMESTAMP),
         OverviewSensor(entry, "sync", "next_run_at", "Next scheduled sync", SensorDeviceClass.TIMESTAMP),
@@ -47,7 +54,10 @@ class OverviewSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def native_value(self):
-        value = self.coordinator.data.get(self._section, {}).get(self._field)
+        section = self.coordinator.data.get(self._section, {})
+        if self._section == "returns":
+            section = section.get("windows", {}).get("30", {})
+        value = section.get(self._field)
         if self.device_class == SensorDeviceClass.TIMESTAMP:
             return parse_datetime(value) if isinstance(value, str) else None
         return value if type(value) is int else None

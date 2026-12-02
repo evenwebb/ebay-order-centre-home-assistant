@@ -36,13 +36,17 @@ def endpoint(address, account=None):
     return url.with_query(account=account) if account else url
 
 
-async def fetch_overview(session, url, token):
+async def fetch_overview(session, url, token, *, details=False):
     """Fetch a version 1 overview with one GET."""
+    request_url = url.update_query(include="tracking,claims,returns") if details else url
     try:
         async with session.get(
-            url, headers={"Authorization": f"Bearer {token}"},
+            request_url, headers={"Authorization": f"Bearer {token}"},
             timeout=ClientTimeout(total=10), allow_redirects=False,
         ) as response:
+            if response.status == 400 and details:
+                await response.read()
+                return await fetch_overview(session, url, token)
             if response.status == 401:
                 raise InvalidToken
             if response.status in (403, 503) and url.query.get("account"):

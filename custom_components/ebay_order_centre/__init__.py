@@ -19,7 +19,7 @@ async def async_setup_entry(hass, entry):
 
     async def update():
         try:
-            return await fetch_overview(session, url, entry.data["token"])
+            return await fetch_overview(session, url, entry.data["token"], details=True)
         except (AccountUnavailable, ConnectionFailed, InvalidToken) as exc:
             raise UpdateFailed("Check the Order Centre address and token") from exc
 
