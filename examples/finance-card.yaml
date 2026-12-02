@@ -1,0 +1,12 @@
+type: entities
+title: Sales and cash
+entities:
+  - sensor.example_sales_today
+  - sensor.example_sales_last_7_days
+  - sensor.example_sales_change_versus_previous_7_days
+  - sensor.example_known_cost_profit_last_7_days
+  - sensor.example_orders_covered_by_known_cost_profit
+  - sensor.example_orders_with_estimated_finance
+  - sensor.example_latest_payout_amount
+  - sensor.example_latest_payout_date
+  - sensor.example_seller_paid_return_postage_last_30_days

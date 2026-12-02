@@ -16,7 +16,7 @@ Manage updates from the same Marketplace entry.
 
 ## Entities
 
-For sales and payout sensors, open the integration entry under **Settings > Devices & services** and select **Reconfigure**. Enter the finance token from your Order Centre server. Submit an empty finance token to turn these sensors off. Use an encrypted connection for the finance token.
+For sales and payout sensors, open the integration entry under **Settings > Devices & services** and select **Reconfigure**. Enter the finance token from your Order Centre server. Select **Disable finance sensors** to remove the token. Use an encrypted connection for the finance token.
 
 | Area | Entities |
 | --- | --- |
@@ -35,4 +35,12 @@ For sales and payout sensors, open the integration entry under **Settings > Devi
 
 Dispatch and post-order counts cover the selected account. Order volume and fulfilment counts use the server dashboard?s reporting windows. Printer and sync status cover the server. The 30-day cancellation and refund sensors show unknown when the server lacks event coverage. Home Assistant requests the overview once per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
 
-To replace a token or change the address, remove the integration entry and add it again.
+## Change the connection
+
+Open **Settings → Devices & services**, find the integration entry and choose **Reconfigure**. You can change the address or replace either token while keeping the same entities. Use **Show shared server sensors** on one account per server if both old entries already display those sensors. New entries hide shared sensors when an existing account on the same server shows them.
+
+Download diagnostics from the integration entry to check the last successful request and section availability. The diagnostic file omits credentials, account names and addresses.
+
+## Dashboard template
+
+Copy [Business dashboard](examples/business-dashboard.yaml) into the raw editor of a new dashboard. Replace the `example_` entity IDs with the IDs from your entity list. Duplicate the account cards for a second account and keep one system card. If you enabled finance, add [Sales and cash](examples/finance-card.yaml) as a manual card.

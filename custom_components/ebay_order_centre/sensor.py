@@ -3,6 +3,8 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util.dt import parse_datetime
 
+from .devices import device_info, is_system_entity
+
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Add numeric and timestamp sensors."""
@@ -67,7 +69,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
             OverviewSensor(entry, "finance.returns.30", "seller_label_net", "Seller-paid return postage last 30 days",
                            currency_path="finance.returns_currency"),
         ])
-    async_add_entities(entities)
+    async_add_entities([
+        entity for entity in entities
+        if entry.data.get("show_system", True) or not entity._system_entity
+    ])
 
 
 class OverviewSensor(CoordinatorEntity, SensorEntity):
@@ -82,6 +87,8 @@ class OverviewSensor(CoordinatorEntity, SensorEntity):
         self._attr_device_class = device_class
         self._attr_native_unit_of_measurement = unit
         self._currency_path = currency_path
+        self._system_entity = is_system_entity(section, field)
+        self._attr_device_info = device_info(entry, section, field)
 
     def _read(self, path):
         value = self.coordinator.data

@@ -1,8 +1,9 @@
 """Share one Order Centre request across the integration entities."""
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import logging
 
 from homeassistant.const import Platform
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -20,14 +21,24 @@ async def async_setup_entry(hass, entry):
     async def update():
         try:
             finance_token = entry.data.get("finance_token")
+            data = None
             if finance_token:
                 try:
-                    return await fetch_overview(session, url, finance_token, details=True, finance=True)
+                    data = await fetch_overview(session, url, finance_token, details=True, finance=True)
                 except (InvalidToken, AccountUnavailable):
                     pass
-            return await fetch_overview(session, url, entry.data["token"], details=True)
-        except (AccountUnavailable, ConnectionFailed, InvalidToken) as exc:
-            raise UpdateFailed("Check the Order Centre address and token") from exc
+            if data is None:
+                data = await fetch_overview(session, url, entry.data["token"], details=True)
+        except InvalidToken as exc:
+            raise ConfigEntryAuthFailed("The Order Centre rejected the integration token") from exc
+        except (AccountUnavailable, ConnectionFailed) as exc:
+            raise UpdateFailed("Cannot update the Order Centre overview") from exc
+        finance_failed = bool(finance_token and "finance" not in data)
+        if finance_failed and not getattr(coordinator, "finance_failed", False):
+            _LOGGER.warning("Finance sensors are unavailable. Open Reconfigure to verify the finance token")
+        coordinator.finance_failed = finance_failed
+        coordinator.last_successful_fetch = datetime.now(timezone.utc).isoformat()
+        return data
 
     coordinator = DataUpdateCoordinator(
         hass, _LOGGER, config_entry=entry, name=DOMAIN,

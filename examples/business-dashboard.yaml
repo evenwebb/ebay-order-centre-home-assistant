@@ -1,0 +1,48 @@
+title: eBay business
+views:
+  - title: Overview
+    path: ebay-business
+    cards:
+      - type: entities
+        title: Action needed
+        entities:
+          - sensor.example_orders_eligible_to_print
+          - binary_sensor.example_printer_out_of_paper
+          - sensor.example_orders_overdue
+          - sensor.example_unread_buyer_conversations
+          - sensor.example_open_cancellation_requests
+          - sensor.example_days_until_next_loss_claim_deadline
+          - binary_sensor.example_royal_mail_posting_area_disruption
+      - type: entities
+        title: Dispatch and delivery
+        entities:
+          - sensor.example_orders_due_today
+          - sensor.example_orders_due_tomorrow
+          - sensor.example_orders_dispatched_today
+          - sensor.example_parcels_awaiting_collection
+          - sensor.example_tracking_exceptions
+          - sensor.example_second_class_signed_for_average_working_days
+          - sensor.example_second_class_signed_for_delivery_sample
+          - sensor.example_tracked_24_within_estimate
+          - sensor.example_tracked_24_estimate_sample
+          - sensor.example_tracked_48_within_estimate
+          - sensor.example_tracked_48_estimate_sample
+      - type: entities
+        title: Sales volume
+        entities:
+          - sensor.example_orders_today
+          - sensor.example_orders_yesterday
+          - sensor.example_orders_last_7_days
+          - sensor.example_orders_previous_7_days
+          - sensor.example_orders_last_30_days
+          - sensor.example_orders_previous_30_days
+      - type: entities
+        title: System
+        entities:
+          - binary_sensor.example_printer_ready
+          - binary_sensor.example_print_queue_active
+          - binary_sensor.example_sync_stale
+          - binary_sensor.example_quiet_hours
+          - sensor.example_last_successful_sync
+          - sensor.example_next_scheduled_sync
+          - sensor.example_ebay_api_calls_remaining

@@ -2,9 +2,13 @@
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .devices import device_info
+
 
 async def async_setup_entry(hass, entry, async_add_entities):
     """Add status entities."""
+    if not entry.data.get("show_system", True):
+        return
     async_add_entities([
         OverviewStatus(entry, "sync", "stale", "Sync stale", BinarySensorDeviceClass.PROBLEM),
         OverviewStatus(entry, "sync", "quiet_hours", "Quiet hours"),
@@ -25,6 +29,7 @@ class OverviewStatus(CoordinatorEntity, BinarySensorEntity):
         self._attr_name = f"{entry.title} {name}"
         self._attr_unique_id = f"{entry.entry_id}_{section}_{field}"
         self._attr_device_class = device_class
+        self._attr_device_info = device_info(entry, section, field)
 
     @property
     def is_on(self):

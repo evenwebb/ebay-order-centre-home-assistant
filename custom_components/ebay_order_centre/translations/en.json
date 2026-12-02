@@ -13,10 +13,25 @@
         }
       },
       "reconfigure": {
-        "title": "Finance sensors",
-        "description": "Enter a finance token to enable finance sensors. Submit an empty field to disable them.",
+        "title": "Order Centre connection",
+        "description": "Leave a token blank to keep the saved value.",
         "data": {
-          "finance_token": "Finance token"
+          "url": "Server address",
+          "token": "Integration token",
+          "finance_token": "Finance token",
+          "disable_finance": "Disable finance sensors",
+          "show_system": "Show shared server sensors"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Replace the integration token",
+        "description": "Leave a token blank to keep the saved value.",
+        "data": {
+          "url": "Server address",
+          "token": "Integration token",
+          "finance_token": "Finance token",
+          "disable_finance": "Disable finance sensors",
+          "show_system": "Show shared server sensors"
         }
       }
     },
@@ -24,11 +39,13 @@
       "invalid_url": "Enter the Order Centre address or the overview URL.",
       "invalid_auth": "Check the integration token.",
       "cannot_connect": "Check the server address and confirm that the integration API is enabled.",
-      "account_unavailable": "Check the account name and confirm that it is enabled for the integration API."
+      "account_unavailable": "Check the account name and confirm that it is enabled for the integration API.",
+      "server_mismatch": "This address points to a different Order Centre server."
     },
     "abort": {
       "already_configured": "You have already added this server.",
-      "reconfigure_successful": "Finance sensor settings saved."
+      "reconfigure_successful": "Order Centre connection saved.",
+      "reauth_successful": "Integration token replaced."
     }
   }
 }
