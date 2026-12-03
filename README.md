@@ -1,6 +1,8 @@
 # eBay Order Centre for Home Assistant
 
-Monitor dispatch, printing and synchronisation from Home Assistant. You need an eBay Order Centre server with its version 1 integration API enabled and a token issued by that server.
+<img src="custom_components/ebay_order_centre/brand/icon.png" width="80" height="80" alt="Order Centre parcel and checklist icon">
+
+Monitor dispatch, printing, parcel tracking, buyer messages and sales from Home Assistant. You need an eBay Order Centre server with its version 1 integration API enabled and a token issued by that server. The bundled icon displays on Home Assistant 2026.3 and later.
 
 ## Install from Home Assistant Marketplace
 
