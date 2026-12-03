@@ -35,6 +35,14 @@ For sales and payout sensors, open the integration entry under **Settings > Devi
 
 Dispatch and post-order counts cover the selected account. Order volume and fulfilment counts use the server dashboard?s reporting windows. Printer and sync status cover the server. The 30-day cancellation and refund sensors show unknown when the server lacks event coverage. Home Assistant requests the overview once per minute and reports the entities as unavailable if the server cannot be reached. You can find connection errors in **Settings → System → Logs**.
 
+Additional sensors cover in-transit, out-for-delivery and pending parcels, lifetime tracking and returns to sender, delivery timing, first-attempt success, marked claims and daily API usage. With finance enabled, the Order Centre also supplies 30-day sales and available and held funds. Missing values show as unknown.
+
+If the optional finance request fails, the integration falls back to the standard overview so operational sensors can continue updating. Finance data comes from the Order Centre. The integration uses its overview tokens.
+
+Timestamp sensors use UTC internally. For London display, set the Home Assistant timezone to `Europe/London`. Date-based figures such as orders today already use the Order Centre's London business day.
+
+The buyer-message sensors show saved incoming messages today and over the last 7 and 30 London calendar days, plus conversations currently unread from buyers. Accounts with messaging disabled show unknown. These sensors use the standard overview token.
+
 ## Change the connection
 
 Open **Settings → Devices & services**, find the integration entry and choose **Reconfigure**. You can change the address or replace either token while keeping the same entities. Use **Show shared server sensors** on one account per server if both old entries already display those sensors. New entries hide shared sensors when an existing account on the same server shows them.

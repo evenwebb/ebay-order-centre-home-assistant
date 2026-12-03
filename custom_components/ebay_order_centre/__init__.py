@@ -25,7 +25,7 @@ async def async_setup_entry(hass, entry):
             if finance_token:
                 try:
                     data = await fetch_overview(session, url, finance_token, details=True, finance=True)
-                except (InvalidToken, AccountUnavailable):
+                except (InvalidToken, AccountUnavailable, ConnectionFailed):
                     pass
             if data is None:
                 data = await fetch_overview(session, url, entry.data["token"], details=True)
@@ -35,7 +35,7 @@ async def async_setup_entry(hass, entry):
             raise UpdateFailed("Cannot update the Order Centre overview") from exc
         finance_failed = bool(finance_token and "finance" not in data)
         if finance_failed and not getattr(coordinator, "finance_failed", False):
-            _LOGGER.warning("Finance sensors are unavailable. Open Reconfigure to verify the finance token")
+            _LOGGER.warning("Finance sensors are unavailable. Check the Order Centre connection and finance token")
         coordinator.finance_failed = finance_failed
         coordinator.last_successful_fetch = datetime.now(timezone.utc).isoformat()
         return data

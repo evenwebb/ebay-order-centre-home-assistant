@@ -52,7 +52,7 @@ async def fetch_overview(session, url, token, *, details=False, finance=False):
                 return await fetch_overview(session, url, token)
             if response.status == 401 or (response.status == 403 and finance):
                 raise InvalidToken
-            if response.status in (403, 503) and url.query.get("account"):
+            if response.status == 403 and url.query.get("account"):
                 raise AccountUnavailable
             if response.status != 200:
                 raise ConnectionFailed(f"HTTP {response.status}")

@@ -2,6 +2,7 @@
 import json
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -74,18 +75,34 @@ async def test_reconfigure_preserves_entry_and_restores_operations_without_finan
         assert entry.data["url"] == "http://new-address.example/api/integrations/v1/overview"
 
 
-async def test_finance_failure_leaves_standard_connection_healthy(hass, enable_custom_integrations):
+@pytest.mark.parametrize("finance_error", [InvalidToken, ConnectionFailed])
+async def test_finance_failure_leaves_standard_connection_healthy(hass, enable_custom_integrations, finance_error):
     entry = MockConfigEntry(domain=DOMAIN, title="eBay Order Centre (Example shop)", data={
         "url": "http://orders.example", "token": "standard", "finance_token": "expired",
     })
     entry.add_to_hass(hass)
-    client = AsyncMock(side_effect=[InvalidToken, payload()])
+    data = payload()
+    data["tracking"] = {"out_for_delivery": 0, "in_transit": 3}
+    data["attention"] = {"buyer_messages_today": 0, "buyer_messages_7d": 4, "unread_buyer_conversations": 2}
+    data["sync"] = {"last_success_at": "2026-10-25T01:15:00+01:00", "next_run_at": "2026-10-25 01:15:00"}
+    client = AsyncMock(side_effect=[finance_error, data])
     with patch("custom_components.ebay_order_centre.fetch_overview", client):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         assert entry.runtime_data.last_update_success
         assert entry.runtime_data.finance_failed
         assert "finance" not in entry.runtime_data.data
+        registry = er.async_get(hass)
+        for key, expected in (("out_for_delivery", "0"), ("in_transit", "3"), ("lifetime_tracked", "unknown")):
+            entity = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_tracking_{key}")
+            assert hass.states.get(entity).state == expected
+        for key, expected in (("last_success_at", "00:15:00"), ("next_run_at", "01:15:00")):
+            entity = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_sync_{key}")
+            assert hass.states.get(entity).state == f"2026-10-25T{expected}+00:00"
+        for key, expected in (("buyer_messages_today", "0"), ("buyer_messages_7d", "4"),
+                              ("buyer_messages_30d", "unknown"), ("unread_buyer_conversations", "2")):
+            entity = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_attention_{key}")
+            assert hass.states.get(entity).state == expected
 
 
 async def test_second_account_hides_its_copy_of_the_shared_sensors(hass, enable_custom_integrations):
